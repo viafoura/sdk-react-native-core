@@ -21,6 +21,7 @@ import com.viafourasdk.src.model.network.authentication.socialLogin.SocialLoginR
 import com.viafourasdk.src.model.network.error.NetworkError
 import com.viafourasdk.src.services.auth.VFAuthService
 import com.viafourasdk.src.model.local.VFTrendingSortType
+import com.viafourasdk.src.model.network.comments.commentContainer.CommentContainerCountStatusResponse
 import com.viafourasdk.src.model.network.comments.trending.TrendingResponse
 import com.viafourasdk.src.model.network.authentication.UserResponse
 import com.viafourasdk.src.model.network.comments.commentsProfile.CommentsProfileResponse
@@ -243,6 +244,33 @@ class ViafouraModule(private val reactContext: ReactApplicationContext) :
         }
         override fun onError(err: NetworkError) {
           promise.reject("E_VF_COMMENT_COUNT", err.message ?: "Comment count failed", null)
+        }
+      }
+    )
+  }
+
+  @ReactMethod
+  fun getCommentCounts(containerIds: ReadableArray, sectionUUID: String?, promise: Promise) {
+    val sectionOrSiteUUID = if (sectionUUID != null) {
+      parseUUID(sectionUUID, "E_VF_COMMENT_COUNT", promise) ?: return
+    } else {
+      siteUUID("E_VF_COMMENT_COUNT", promise) ?: return
+    }
+    val ids = (0 until containerIds.size()).mapNotNull { containerIds.getString(it) }
+    ViafouraSDK.liveComments().getBulkCommentCount(
+      sectionOrSiteUUID,
+      ids,
+      object : VFLiveCommentsService.BulkCommentCountCallback {
+        override fun onSuccess(bulkCommentStatusList: List<CommentContainerCountStatusResponse>?) {
+          val counts = Arguments.createMap()
+          bulkCommentStatusList.orEmpty().forEach { status ->
+            val containerId = status.containerId ?: return@forEach
+            counts.putInt(containerId, status.commentCount ?: 0)
+          }
+          promise.resolve(counts)
+        }
+        override fun onError(err: NetworkError) {
+          promise.reject("E_VF_COMMENT_COUNT", err.message ?: "Comment counts failed", null)
         }
       }
     )

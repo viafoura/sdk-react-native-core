@@ -301,6 +301,30 @@ A container that has no comments yet resolves to `0`. The promise rejects when
 the container id is empty, the SDK is not initialized, or on Android when the
 request fails. iOS resolves to `0` when the request fails.
 
+### Several containers at once
+
+```ts
+const counts = await Viafoura.getCommentCounts(containerIds, { sectionUUID? });
+// { 'article-1': 12, 'article-2': 0 }
+```
+
+Fetches the visible comment counts for a whole list in one request instead of
+one `getCommentCount` call per article. It resolves to an object keyed by
+container id. Every id you pass is a key, and a container Viafoura has never
+seen comes back as `0`. Duplicate ids are sent once, and an empty array
+resolves to `{}` without a request. `sectionUUID` defaults to the site UUID
+passed to `initialize`.
+
+Unlike `getCommentCount`, this method does not accept a `syndicationKey`,
+because neither native SDK sends one on the bulk request.
+
+The promise rejects when an id is empty, `sectionUUID` is not a UUID, the SDK is
+not initialized, or on Android when the device cannot reach the server. **A
+failed request does not always reject:** iOS resolves every container to `0` on
+any failure, and Android does the same when the server answers with an error
+status. A list where every count is `0` can therefore also mean the request
+failed. That is a limitation of the native SDKs this method calls.
+
 ## Trending articles
 
 ```ts

@@ -190,6 +190,21 @@ struct VFCoreAdapter {
     }
   }
 
+  func commentCounts(sectionUUID: UUID, containerIds: [String], completion: @escaping (Result<[String: Int64], Error>) -> Void) {
+    Task {
+      let result = await ViafouraSDK.comments().bulkCommentCount(sectionUUID: sectionUUID, containerIds: containerIds)
+      switch result {
+      case .success(let statuses):
+        completion(.success(Dictionary(
+          statuses.map { ($0.containerId, $0.commentCount) },
+          uniquingKeysWith: { first, _ in first }
+        )))
+      case .failure(let error):
+        completion(.failure(error))
+      }
+    }
+  }
+
   func trendingArticles(limit: Int, trendWindow: Int, daysPublished: Int?, completion: @escaping (Result<[[String: Any]], Error>) -> Void) {
     Self.initLock.lock()
     let siteUUID = Self.siteUUID
@@ -551,6 +566,10 @@ struct VFCoreAdapter {
     completion(.failure(VFAdapterError.sdkUnavailable))
   }
 
+  func commentCounts(sectionUUID: UUID, containerIds: [String], completion: @escaping (Result<[String: Int64], Error>) -> Void) {
+    completion(.failure(VFAdapterError.sdkUnavailable))
+  }
+
   func trendingArticles(limit: Int, trendWindow: Int, daysPublished: Int?, completion: @escaping (Result<[[String: Any]], Error>) -> Void) {
     completion(.failure(VFAdapterError.sdkUnavailable))
   }
@@ -820,6 +839,31 @@ public class ViafouraModule: NSObject {
       switch result {
       case .success(let count):
         resolve(count)
+      case .failure(let error):
+        reject("ERR_VIAFOURA", error.localizedDescription, error)
+      }
+    }
+  }
+
+  @objc(getCommentCounts:sectionUUID:resolver:rejecter:)
+  public func getCommentCounts(
+    _ containerIds: [String],
+    sectionUUID: String?,
+    resolver resolve: @escaping RCTPromiseResolveBlock,
+    rejecter reject: @escaping RCTPromiseRejectBlock
+  ) {
+    let section: UUID
+    if let sectionUUID {
+      guard let uuid = parseUUID(sectionUUID, reject) else { return }
+      section = uuid
+    } else {
+      guard let siteUUID = requireSiteUUID(reject) else { return }
+      section = siteUUID
+    }
+    core.commentCounts(sectionUUID: section, containerIds: containerIds) { result in
+      switch result {
+      case .success(let counts):
+        resolve(counts)
       case .failure(let error):
         reject("ERR_VIAFOURA", error.localizedDescription, error)
       }
