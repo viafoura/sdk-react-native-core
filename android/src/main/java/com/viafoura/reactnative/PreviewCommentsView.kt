@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
+import androidx.recyclerview.widget.RecyclerView
 
 // Viafoura SDK imports
 import com.viafourasdk.src.fragments.base.VFFragment
@@ -184,8 +185,21 @@ class PreviewCommentsView(context: Context) :
 
   private fun destroyFragment() {
     removeCallbacks(measureAndLayout)
+    releaseLists(container)
     container.removeHostedFragment(currentActivity(), fragment)
     fragment = null
+  }
+
+  // Without this, the fragment's onDestroyView recycles rows that are still attached and crashes on close.
+  private fun releaseLists(view: View?) {
+    if (view is RecyclerView) {
+      try {
+        view.swapAdapter(null, false)
+      } catch (_: Exception) {}
+    }
+    if (view is ViewGroup) {
+      for (index in 0 until view.childCount) releaseLists(view.getChildAt(index))
+    }
   }
 
   // VFCustomUIInterface
