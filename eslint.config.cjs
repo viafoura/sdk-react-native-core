@@ -2,7 +2,7 @@ const js = require('@eslint/js');
 const tseslint = require('typescript-eslint');
 
 module.exports = [
-  { ignores: ['build/**', 'node_modules/**', 'ios/**', 'android/**'] },
+  { ignores: ['build/**', 'build-test/**', 'node_modules/**', 'ios/**', 'android/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
