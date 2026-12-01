@@ -1,5 +1,7 @@
 import { NativeModules, Platform } from 'react-native';
 
+import { getCommentCounts } from './commentCounts';
+
 import type {
   ViafouraCommentCountsOptions,
   ViafouraFollowPage,
@@ -158,15 +160,12 @@ const ViafouraModule: ViafouraNativeModule = {
   setDataTrackingEnabled: (enabled) => nativeModule.setDataTrackingEnabled(enabled),
   getCommentCount: (containerId, syndicationKey) =>
     nativeModule.getCommentCount(containerId, syndicationKey ?? null),
-  getCommentCounts: async (containerIds, options) => {
-    const ids = [...new Set(containerIds)];
-    if (ids.some((id) => id.trim() === '')) {
-      throw new Error('Invalid Viafoura container id');
-    }
-    if (ids.length === 0) return {};
-    const found = await nativeModule.getCommentCounts(ids, options?.sectionUUID ?? null);
-    return Object.fromEntries(ids.map((id) => [id, found[id] ?? 0]));
-  },
+  getCommentCounts: (containerIds, options) =>
+    getCommentCounts(
+      (ids, sectionUUID) => nativeModule.getCommentCounts(ids, sectionUUID),
+      containerIds,
+      options
+    ),
   getTrendingArticles: (options) => {
     const { limit, trendWindow, daysPublished } = { ...TRENDING_DEFAULTS, ...options };
     return nativeModule.getTrendingArticles(

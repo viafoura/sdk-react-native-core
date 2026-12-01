@@ -1170,10 +1170,12 @@ signup and password reset; and a `customUI.ts` that exercises `ViafouraCustomUI`
 npm install        # builds build/ and fetches the iOS xcframework
 npm run build      # tsc
 npm run lint       # eslint src
+npm test           # node:test unit tests in src/__tests__, compiled to build-test/
 ```
 
-There is no JavaScript test suite; `npm test` is a placeholder. CI (`.github/workflows/build.yml`)
-lints and builds the TypeScript, then packs the module and installs the tarball
+Unit tests cover JavaScript-only logic that does not import `react-native`, such as
+`src/commentCounts.ts`; keep such logic in its own module so it can be tested without
+a native runtime. CI (`.github/workflows/build.yml`) lints, tests and builds the TypeScript, then packs the module and installs the tarball
 into both sample apps and compiles each for Android and iOS, so the published
 artifact is what gets smoke-tested.
 

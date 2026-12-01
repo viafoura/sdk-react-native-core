@@ -12,7 +12,7 @@
     "clean": "rm -rf build",
     "fetch:ios-framework": "node scripts/fetch-ios-framework.js",
     "lint": "eslint src",
-    "test": "echo \"no tests\" && exit 0",
+    "test": "rm -rf build-test && tsc -p tsconfig.test.json && node --test build-test/__tests__/*.test.js",
     "prepare": "npm run build && npm run fetch:ios-framework",
     "prepack": "npm run fetch:ios-framework"
   },
