@@ -45,8 +45,10 @@ final class AdSlotBinding {
     edgeConstraints = []
     heightConstraint?.isActive = false
     heightConstraint = nil
-    slot?.removeFromSuperview()
+    // Let go first: removing fires willRemoveSubview, which detaches again while `slot` is still set.
+    let detached = slot
     slot = nil
+    detached?.removeFromSuperview()
     appliedHeight = -1
   }
 
@@ -387,7 +389,7 @@ class RNPreviewComments: UIView, VFLoginDelegate, VFLayoutDelegate, VFAdDelegate
     adBindings[slot.position]?.attach(slot: slot)
   }
 
-  private func unregisterAdSlot(_ slot: RNAdSlot) {
+  private func unregisterAdSlot(_ slot: RNAdSlot, removeFromSuperview: Bool = true) {
     slot.onContentSizeChange = nil
     if adSlots[slot.position] === slot {
       adSlots.removeValue(forKey: slot.position)
@@ -395,7 +397,10 @@ class RNPreviewComments: UIView, VFLoginDelegate, VFLayoutDelegate, VFAdDelegate
     if adBindings[slot.position]?.slot === slot {
       adBindings[slot.position]?.detach()
     }
-    slot.removeFromSuperview()
+    // From willRemoveSubview the slot is already leaving; removing it again recurses until the stack overflows.
+    if removeFromSuperview {
+      slot.removeFromSuperview()
+    }
   }
 
 #if RCT_NEW_ARCH_ENABLED
@@ -425,7 +430,7 @@ class RNPreviewComments: UIView, VFLoginDelegate, VFLayoutDelegate, VFAdDelegate
   override func willRemoveSubview(_ subview: UIView) {
     super.willRemoveSubview(subview)
     if let slot = subview as? RNAdSlot {
-      unregisterAdSlot(slot)
+      unregisterAdSlot(slot, removeFromSuperview: false)
     }
   }
 #endif
