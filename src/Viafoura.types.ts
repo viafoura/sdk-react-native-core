@@ -23,6 +23,11 @@ export type ViafouraAuthNeededPayload = {
   promptType?: ViafouraAuthPromptType;
 };
 
+export type ViafouraCommentCountsOptions = {
+  /** Section to look the containers up in. Defaults to the site UUID passed to `initialize`. */
+  sectionUUID?: string;
+};
+
 export type ViafouraTrendingOptions = {
   limit?: number;
   trendWindow?: number;

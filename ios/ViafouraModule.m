@@ -56,6 +56,11 @@ RCT_EXTERN_METHOD(getCommentCount:(NSString *)containerId
                   resolver:(RCTPromiseResolveBlock)resolve
                   rejecter:(RCTPromiseRejectBlock)reject)
 
+RCT_EXTERN_METHOD(getCommentCounts:(NSArray<NSString *> *)containerIds
+                  sectionUUID:(NSString *)sectionUUID
+                  resolver:(RCTPromiseResolveBlock)resolve
+                  rejecter:(RCTPromiseRejectBlock)reject)
+
 RCT_EXTERN_METHOD(getTrendingArticles:(nonnull NSNumber *)limit
                   trendWindow:(nonnull NSNumber *)trendWindow
                   daysPublished:(NSNumber *)daysPublished

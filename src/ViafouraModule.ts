@@ -1,6 +1,9 @@
 import { NativeModules, Platform } from 'react-native';
 
+import { getCommentCounts } from './commentCounts';
+
 import type {
+  ViafouraCommentCountsOptions,
   ViafouraFollowPage,
   ViafouraLoginStatus,
   ViafouraNotification,
@@ -36,6 +39,10 @@ export interface ViafouraNativeModule {
   ): Promise<void>;
   setDataTrackingEnabled(enabled: boolean): Promise<void>;
   getCommentCount(containerId: string, syndicationKey?: string): Promise<number>;
+  getCommentCounts(
+    containerIds: string[],
+    options?: ViafouraCommentCountsOptions
+  ): Promise<Record<string, number>>;
   getTrendingArticles(options?: ViafouraTrendingOptions): Promise<ViafouraTrendingArticle[]>;
   getNewNotificationCount(): Promise<number>;
   getNotifications(): Promise<ViafouraNotifications>;
@@ -65,6 +72,7 @@ interface NativeViafouraModule
     | 'loginRadiusLogin'
     | 'initialize'
     | 'getCommentCount'
+    | 'getCommentCounts'
     | 'getTrendingArticles'
     | 'getNotifications'
     | 'getFollowers'
@@ -79,6 +87,10 @@ interface NativeViafouraModule
     enableLogging: boolean
   ): Promise<void>;
   getCommentCount(containerId: string, syndicationKey: string | null): Promise<number>;
+  getCommentCounts(
+    containerIds: string[],
+    sectionUUID: string | null
+  ): Promise<Record<string, number>>;
   getTrendingArticles(
     limit: number,
     trendWindow: number,
@@ -148,6 +160,12 @@ const ViafouraModule: ViafouraNativeModule = {
   setDataTrackingEnabled: (enabled) => nativeModule.setDataTrackingEnabled(enabled),
   getCommentCount: (containerId, syndicationKey) =>
     nativeModule.getCommentCount(containerId, syndicationKey ?? null),
+  getCommentCounts: (containerIds, options) =>
+    getCommentCounts(
+      (ids, sectionUUID) => nativeModule.getCommentCounts(ids, sectionUUID),
+      containerIds,
+      options
+    ),
   getTrendingArticles: (options) => {
     const { limit, trendWindow, daysPublished } = { ...TRENDING_DEFAULTS, ...options };
     return nativeModule.getTrendingArticles(
