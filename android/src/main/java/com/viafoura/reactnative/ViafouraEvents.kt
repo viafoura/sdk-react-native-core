@@ -19,6 +19,9 @@ class ViafouraEvent(
 ) : Event<ViafouraEvent>(surfaceId, viewTag) {
   override fun getEventName(): String = name
   override fun getEventData(): WritableMap = payload
+
+  // Each event matters: coalesced, ad slot requests in one frame arrive as only the last.
+  override fun canCoalesce(): Boolean = false
 }
 
 class ViafouraEventEmitter(private val view: View, private val eventName: String) {

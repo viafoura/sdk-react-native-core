@@ -45,7 +45,7 @@ final class AdSlotBinding {
     edgeConstraints = []
     heightConstraint?.isActive = false
     heightConstraint = nil
-    // Clear `slot` before removing it: the removal can call back into detach().
+    // Let go first: removing fires willRemoveSubview, which detaches again while `slot` is still set.
     let detached = slot
     slot = nil
     detached?.removeFromSuperview()

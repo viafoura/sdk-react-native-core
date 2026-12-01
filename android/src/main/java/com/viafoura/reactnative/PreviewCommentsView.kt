@@ -190,12 +190,14 @@ class PreviewCommentsView(context: Context) :
     fragment = null
   }
 
-  // Without this, the fragment's onDestroyView recycles rows that are still attached and crashes on close.
+  // Without this, onDestroyView recycles attached rows and crashes the app on close.
   private fun releaseLists(view: View?) {
     if (view is RecyclerView) {
       try {
         view.swapAdapter(null, false)
+        view.removeAllViews()
       } catch (_: Exception) {}
+      return
     }
     if (view is ViewGroup) {
       for (index in 0 until view.childCount) releaseLists(view.getChildAt(index))
