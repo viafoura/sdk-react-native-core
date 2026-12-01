@@ -106,6 +106,7 @@ class RNPreviewComments: UIView, VFLoginDelegate, VFLayoutDelegate, VFAdDelegate
   var articleMetadata: VFArticleMetadata?
   private var adBindings: [Int: AdSlotBinding] = [:]
   private var adSlots: [Int: RNAdSlot] = [:]
+  private weak var slotBeingAttached: RNAdSlot?
 
   override func layoutSubviews() {
     super.layoutSubviews()
@@ -371,7 +372,7 @@ class RNPreviewComments: UIView, VFLoginDelegate, VFLayoutDelegate, VFAdDelegate
     adBindings[adPosition] = binding
 
     if let slot = adSlots[adPosition] {
-      binding.attach(slot: slot)
+      attach(slot, to: binding)
     } else {
       onAdSlotRequested?(["position": adPosition, "containerId": containerId])
     }
@@ -386,7 +387,16 @@ class RNPreviewComments: UIView, VFLoginDelegate, VFLayoutDelegate, VFAdDelegate
       guard let slot, let binding = self?.adBindings[slot.position] else { return }
       binding.updateHeight(slot.contentHeight)
     }
-    adBindings[slot.position]?.attach(slot: slot)
+    if let binding = adBindings[slot.position] {
+      attach(slot, to: binding)
+    }
+  }
+
+  // Moving the slot into the ad view takes it out of this view, which must not unregister it.
+  private func attach(_ slot: RNAdSlot, to binding: AdSlotBinding) {
+    slotBeingAttached = slot
+    defer { slotBeingAttached = nil }
+    binding.attach(slot: slot)
   }
 
   private func unregisterAdSlot(_ slot: RNAdSlot, removeFromSuperview: Bool = true) {
@@ -429,7 +439,7 @@ class RNPreviewComments: UIView, VFLoginDelegate, VFLayoutDelegate, VFAdDelegate
 
   override func willRemoveSubview(_ subview: UIView) {
     super.willRemoveSubview(subview)
-    if let slot = subview as? RNAdSlot {
+    if let slot = subview as? RNAdSlot, slot !== slotBeingAttached {
       unregisterAdSlot(slot, removeFromSuperview: false)
     }
   }
