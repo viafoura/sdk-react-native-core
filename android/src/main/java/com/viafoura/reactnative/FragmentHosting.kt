@@ -12,9 +12,13 @@ internal fun View.repost(action: Runnable?) {
 }
 
 internal fun FragmentContainerView.removeHostedFragment(activity: FragmentActivity?, hosted: Fragment?) {
-  val manager = activity?.supportFragmentManager
+  // The view can be dropped after its activity is gone (the React context outlives it), so
+  // fall back to the manager the fragment is actually attached to, and skip a destroyed one:
+  // committing to it throws.
+  val manager = activity?.supportFragmentManager?.takeUnless { it.isDestroyed }
+    ?: hosted?.takeIf { it.isAdded }?.parentFragmentManager?.takeUnless { it.isDestroyed }
   val frag = manager?.findFragmentByTag(id.toString()) ?: hosted
-  if (manager != null && frag != null) {
+  if (manager != null && frag != null && frag.isAdded) {
     try {
       manager.beginTransaction().remove(frag).commitNowAllowingStateLoss()
     } catch (_: IllegalStateException) {

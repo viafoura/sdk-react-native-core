@@ -12,6 +12,11 @@ class PreviewCommentsViewManager : ViewGroupManager<PreviewCommentsView>() {
   override fun createViewInstance(reactContext: ThemedReactContext) =
     PreviewCommentsView(reactContext)
 
+  override fun onDropViewInstance(view: PreviewCommentsView) {
+    view.dispose()
+    super.onDropViewInstance(view)
+  }
+
   override fun getExportedCustomDirectEventTypeConstants(): MutableMap<String, Any> =
     eventNamesToDirectEventTypes(
       "onHeightChanged",

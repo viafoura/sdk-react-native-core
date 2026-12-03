@@ -114,10 +114,19 @@ class PreviewCommentsView(context: Context) :
     // we attach; committing synchronously here throws "FragmentManager is already executing
     // transactions". Posting runs our transaction once the FM is idle.
     post { ensureFragment() }
+    repost(measureAndLayout)
   }
 
+  // Detaching is not unmounting: react-native-screens takes this screen off the window
+  // when another screen is pushed over it and re-attaches it on back. Destroying here made
+  // every back navigation rebuild the list and refetch from scratch, so the fragment lives
+  // until the view manager drops the view (see PreviewCommentsViewManager.onDropViewInstance).
   override fun onDetachedFromWindow() {
     super.onDetachedFromWindow()
+    removeCallbacks(measureAndLayout)
+  }
+
+  fun dispose() {
     destroyFragment()
   }
 
@@ -125,7 +134,12 @@ class PreviewCommentsView(context: Context) :
     reactActivity() as? FragmentActivity
 
   private fun ensureFragment() {
-    if (fragment != null) return
+    // The activity's FragmentManager may have destroyed the fragment while this view was
+    // detached (e.g. activity recreation); rebuild rather than keep a dead reference.
+    fragment?.let { existing ->
+      if (existing.isAdded && existing.view?.parent === container) return
+      destroyFragment()
+    }
     if (!isAttachedToWindow) return
     val activity = currentActivity() ?: return
 
