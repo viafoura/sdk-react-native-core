@@ -484,6 +484,9 @@ native components yourself through `requireNativeComponent`: pass the
 The comment list for an article: header, sort control, comment cells with
 replies, "see more" and the trending carousel. Both platforms.
 
+On Android the list keeps its loaded comments while another screen is
+pushed over it; it is torn down and refetched only when the component unmounts.
+
 ```tsx
 import { PreviewCommentsView } from '@viafoura/sdk-react-native';
 
