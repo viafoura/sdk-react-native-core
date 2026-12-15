@@ -218,6 +218,7 @@ class LiveQuestionsView(context: Context) :
     }
     composer.setTheme(resolveTheme())
     composer.actionsInterface = this
+    composer.customUIInterface = this
     composer.show(activity.supportFragmentManager, "${container.id}-composer")
   }
 

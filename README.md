@@ -6,8 +6,8 @@ app.
 
 | Bundled native SDK | Version |
 | --- | --- |
-| iOS `ViafouraSDK.xcframework` | 1.3.21 |
-| Android `com.viafoura:android` | 2.1.27 |
+| iOS `ViafouraSDK.xcframework` | 1.3.22 |
+| Android `com.viafoura:android` | 2.1.29 |
 
 ## Contents
 
@@ -1099,9 +1099,11 @@ only (`liveQuestionsHostCellBadgePillView` and
 their union. Setting a name the current platform does not use is a no-op, so
 setting both names is the simplest way to stay portable.
 
-What cannot be customized this way: the Live Q&A composer sheet, because
-neither native SDK exposes a customization hook for it. It does follow `colors`,
-`fonts` and `theme`.
+On iOS, the Live Q&A composer sheet cannot be customized this way, because the
+native SDK exposes no customization hook for it. On Android, only its text input
+and post button can (`liveQuestionComposerTextInput`,
+`liveQuestionComposerPostButton`). On both platforms it follows `colors`, `fonts`
+and `theme`.
 
 ## Ads
 

@@ -437,6 +437,22 @@ func resolveCustomizableView(_ customView: VFCustomizableView) -> (type: String,
     return ("pollOptionFillView", view)
   case .pollOptionContainerView(let view):
     return ("pollOptionContainerView", view)
+  case .pollMenuButton(let button):
+    return ("pollMenuButton", button)
+  case .pollPrimaryButton(let button):
+    return ("pollPrimaryButton", button)
+  case .pollSecondaryButton(let button):
+    return ("pollSecondaryButton", button)
+  case .pollMessageTitleLabel(let label):
+    return ("pollMessageTitleLabel", label)
+  case .pollMessageTextLabel(let label):
+    return ("pollMessageTextLabel", label)
+  case .pollQuizVerdictLabel(let label):
+    return ("pollQuizVerdictLabel", label)
+  case .pollQuizVerdictImage(let image):
+    return ("pollQuizVerdictImage", image)
+  case .pollQuizExplanationLabel(let label):
+    return ("pollQuizExplanationLabel", label)
   @unknown default:
     return nil
   }
